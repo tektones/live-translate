@@ -44,7 +44,7 @@ window.I18N = {
     reconnecting: '다시 연결하는 중', stopped: '정지', micFail: '마이크를 열지 못했습니다: ',
     giveUp: 'Gemini 에 연결하지 못했습니다. 정지 후 다시 시작해 주세요.', keyMissing: '먼저 설정에서 API 키를 넣어 주세요.',
     start: '시작', stop: '정지',
-    empty: '시작을 누르면 들리는 말을 {lang}(으)로 옮겨 띄웁니다. 기기를 말하는 사람 가까이 두세요.',
+    empty: '시작을 누르면 들리는 말을 번역해 {lang} 자막으로 띄웁니다. 기기를 말하는 사람 가까이 두세요.',
     source: '원문', clear: '지우기', toBottom: '맨 아래로',
     save_txt: '번역 저장 (.txt)', save_md: '원문·번역·시각 저장 (.md)', save_srt: '자막 저장 (.srt)',
     nothing: '아직 저장할 내용이 없습니다.',

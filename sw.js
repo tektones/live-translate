@@ -1,5 +1,5 @@
 // Caches the app shell so it opens offline and installs as an app. Translation itself needs the network.
-const CACHE = 'lt-v2';
+const CACHE = 'lt-v3';
 const FILES = ['./', 'index.html', 'app.js', 'i18n.js', 'mic-worklet.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
