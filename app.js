@@ -17,7 +17,12 @@ const store = {
 
 // ---------- interface language ----------
 const navLang = (navigator.language || 'en').slice(0, 2);
-let ui = store.get('ui', I18N[navLang] ? navLang : 'en');
+// Interface language: ?lang= from a link (e.g. the tektones site) wins and is remembered; then the user's
+// earlier choice; then the language picked on the tektones site (same origin); then the browser language.
+const urlLang = new URLSearchParams(location.search).get('lang');
+if (urlLang && I18N[urlLang]) store.set('ui', urlLang);
+let siteLang = null; try { siteLang = localStorage.getItem('lang'); } catch {}
+let ui = store.get('ui', I18N[siteLang] ? siteLang : (I18N[navLang] ? navLang : 'en'));
 if (!I18N[ui]) ui = 'en';
 const T = (k) => (I18N[ui] && I18N[ui][k]) || I18N.en[k] || k;
 function applyUi() {
@@ -34,7 +39,7 @@ function applyUi() {
 // ---------- output language ----------
 const outSel = [$('outLang'), $('lang')];
 outSel.forEach(s => OUT_LANGS.forEach(([v, n]) => { const o = document.createElement('option'); o.value = v; o.textContent = n; s.appendChild(o); }));
-let out = store.get('out', OUT_LANGS.some(([v]) => v === navLang) ? navLang : 'en');
+let out = store.get('out', ui !== 'en' ? ui : (OUT_LANGS.some(([v]) => v === navLang) ? navLang : 'en'));
 function applyOut() {
   outSel.forEach(s => { s.value = out; });
   store.set('out', out);
