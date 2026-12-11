@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' wss://generativelanguage.googleapis.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Live Translate">
+  <meta name="theme-color" content="#faf9f5">
+  <title>Live Translate</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #faf9f5; --surface: #ffffff; --sunken: #f0eee6; --text: #1f1e1d; --subtext: #73726c; --faint: #a3a29b;
+      --line: #e6e3da; --accent: #b97632; --accent-press: #9a5f25; --accent-soft: #f6eadb; --danger: #b4432f;
+      --ok: #3d7a4a; --warn: #b8862b;
+      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --fs: 24px;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #1a1f26; --surface: #222831; --sunken: #2a313b; --text: #ecebe6; --subtext: #a8a69e; --faint: #6f6d66;
+      --line: #353d48; --accent: #e0a15a; --accent-press: #c98741; --accent-soft: #3a2f22; --danger: #e0705a;
+      --ok: #62ad72; --warn: #d6a43c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { background: var(--bg); height: 100%; }
+    body {
+      color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic",
+        "PingFang SC", "Microsoft YaHei", "Noto Sans Hebrew", sans-serif;
+      -webkit-font-smoothing: antialiased; font-size: 16px; line-height: 1.55;
+      display: flex; flex-direction: column;
+      padding: calc(var(--safe-top) + 8px) 14px calc(var(--safe-bottom) + 10px);
+      max-width: 900px; margin: 0 auto;
+    }
+    .hidden { display: none !important; }
+    header { display: flex; align-items: center; gap: 10px; padding: 4px 2px 10px; }
+    header img { width: 26px; height: 26px; border-radius: 6px; }
+    header h1 { font-size: 17px; font-weight: 600; }
+    .stat { display: flex; align-items: center; gap: 6px; color: var(--subtext); font-size: 13px; margin-left: auto; min-width: 0; }
+    .stat span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--faint); }
+    .dot.live { background: var(--ok); } .dot.wait { background: var(--warn); } .dot.err { background: var(--danger); }
+    .btn { font: inherit; font-weight: 600; border: 0; border-radius: 12px; padding: 12px 22px; background: var(--accent); color: #fff; cursor: pointer; }
+    .btn:active { background: var(--accent-press); }
+    .btn.stop { background: var(--text); color: var(--bg); }
+    .btn.wide { width: 100%; }
+    .btn2 { font: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; background: var(--surface); color: var(--text); white-space: nowrap; flex: none; cursor: pointer; }
+    .btn2.on { background: var(--accent-soft); border-color: var(--accent); }
+    .icon { padding: 6px 8px; display: inline-flex; align-items: center; }
+    .icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    select { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); max-width: 140px; }
+    select:disabled { opacity: .6; }
+    .tools { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+    .tools .sp { flex: 1; }
+    .bar { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .bar .btn { flex: 1; }
+    #cap { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 16px; padding: 14px 16px; font-size: var(--fs); line-height: 1.5; }
+    #cap p { margin-bottom: .55em; color: var(--subtext); }
+    #cap p.cur { color: var(--text); }
+    #cap .empty { color: var(--faint); font-size: 16px; }
+    #src { height: 22%; min-height: 90px; overflow-y: auto; margin-top: 8px; background: var(--sunken); border-radius: 12px;
+      padding: 8px 12px; font-size: 15px; color: var(--subtext); unicode-bidi: plaintext; }
+    .foot { margin-top: 8px; font-size: 12px; color: var(--faint); text-align: center; }
+    #toBottom { position: fixed; right: 22px; bottom: calc(var(--safe-bottom) + 130px); }
+    #saveMenu { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    /* settings */
+    #view-setup { overflow-y: auto; padding-bottom: 20px; }
+    #view-setup h2 { font-size: 22px; margin: 8px 0 8px; }
+    #view-setup p { color: var(--subtext); margin: 8px 0; }
+    #view-setup a { color: var(--accent); font-weight: 600; }
+    .field { margin: 16px 0; }
+    .field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .field input { width: 100%; font: inherit; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .row select { max-width: none; }
+    .note { font-size: 13px; }
+    .msg { font-size: 14px; min-height: 1.4em; }
+    .msg.ok { color: var(--ok); } .msg.err { color: var(--danger); }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 12px 0; font-size: 14px; color: var(--subtext); }
+    .linkbtn { background: none; border: 0; color: var(--danger); font: inherit; font-size: 14px; cursor: pointer; padding: 6px 0; }
+  </style>
+</head>
+<body>
+  <!-- Settings / first run -->
+  <div id="view-setup" class="hidden">
+    <header>
+      <img src="icons/icon.svg" alt="">
+      <h1 data-t="title"></h1>
+      <button class="btn2" id="backBtn" style="margin-left:auto" data-t="back"></button>
+    </header>
+    <h2 data-t="setupTitle"></h2>
+    <p data-t="setupLead"></p>
+    <p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" data-t="getKey"></a></p>
+    <div class="field">
+      <label for="key" data-t="keyLabel"></label>
+      <input id="key" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <p class="note" data-t="keyNote"></p>
+    </div>
+    <div class="row">
+      <button class="btn2" id="testBtn" data-t="test"></button>
+      <span class="msg" id="testMsg"></span>
+    </div>
+    <div class="field">
+      <label for="outLang" data-t="outLang"></label>
+      <select id="outLang"></select>
+    </div>
+    <div class="field row">
+      <div><label for="uiLang" data-t="uiLang"></label><select id="uiLang"><option value="en">English</option><option value="ko">한국어</option><option value="zh">中文</option></select></div>
+      <div><label for="themeSel" data-t="theme"></label><select id="themeSel"><option value="auto" data-t="themeAuto"></option><option value="light" data-t="themeLight"></option><option value="dark" data-t="themeDark"></option></select></div>
+    </div>
+    <div class="card"><p data-t="privacy"></p><p data-t="data"></p></div>
+    <button class="btn wide" id="saveBtn" data-t="save"></button>
+    <p><button class="linkbtn" id="forgetBtn" data-t="forget"></button></p>
+  </div>
+
+  <!-- Main -->
+  <div id="view-main" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
+    <header>
+      <img src="icons/icon.svg" alt="">
+      <h1 data-t="title"></h1>
+      <div class="stat"><span class="dot" id="dot"></span><span id="state"></span><span id="clock"></span></div>
+    </header>
+    <div id="cap"><div class="empty" id="emptyMsg"></div></div>
+    <div id="src" class="hidden"></div>
+    <button class="btn2 hidden" id="toBottom" data-t="toBottom"></button>
+    <div class="tools">
+      <button class="btn2" id="small" aria-label="A-">A−</button>
+      <button class="btn2" id="big" aria-label="A+">A+</button>
+      <select id="lang" aria-label="Translate into"></select>
+      <span class="sp"></span>
+      <button class="btn2" id="srcBtn" data-t="source"></button>
+      <button class="btn2" id="clearBtn" data-t="clear"></button>
+      <button class="btn2 icon" id="saveOpen" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></button>
+      <button class="btn2 icon" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+    <div id="saveMenu" class="hidden">
+      <button class="btn2" data-fmt="txt" data-t="save_txt"></button>
+      <button class="btn2" data-fmt="md" data-t="save_md"></button>
+      <button class="btn2" data-fmt="srt" data-t="save_srt"></button>
+    </div>
+    <div class="bar"><button class="btn" id="go" data-t="start"></button></div>
+    <div class="foot" data-t="foot"></div>
+  </div>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E0A15A"/>
+      <stop offset="1" stop-color="#B97632"/>
+    </linearGradient>
+    <linearGradient id="wood2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C98741"/>
+      <stop offset="1" stop-color="#A9672A"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#1C2530"/>
+  <!-- vertical beam -->
+  <rect x="226" y="190" width="60" height="214" rx="6" fill="url(#wood2)"/>
+  <!-- horizontal beam with dovetail socket cut -->
+  <path d="M118 132 h276 a6 6 0 0 1 6 6 v52 a6 6 0 0 1 -6 6 h-108 l12 -40 h-84 l12 40 h-108 a6 6 0 0 1 -6 -6 v-52 a6 6 0 0 1 6 -6z" fill="url(#wood)"/>
+  <!-- dovetail tenon rising from the vertical beam into the socket -->
+  <path d="M226 196 L214 156 H298 L286 196 Z" fill="#8E5420"/>
+  <path d="M214 156 H298" stroke="#F3C68B" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <!-- grain -->
+  <g fill="none" stroke="#8E5420" stroke-width="3" stroke-linecap="round" opacity=".35">
+    <path d="M140 150 q40 -6 70 0"/>
+    <path d="M310 176 q40 6 74 0"/>
+    <path d="M246 230 q-4 50 0 140"/>
+    <path d="M266 260 q4 40 0 110"/>
+  </g>
+</svg>
